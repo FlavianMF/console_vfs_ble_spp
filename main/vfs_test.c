@@ -2,6 +2,8 @@
 #include "esp_console.h" // For esp_console_repl_init, etc. just in case
 #include "esp_log.h"
 #include "esp_vfs.h"
+#include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
 #include "sys/fcntl.h"
 #include <stdio.h>
 #include <string.h>
@@ -69,11 +71,19 @@ void app_main(void) {
     ESP_LOGE("VFS", "Failed to redirect stdout to /dev/myconsole");
   } else {
     ESP_LOGI("VFS", "Stdout redirected to /dev/myconsole");
+    // Set stdout to be unbuffered
+    setvbuf(stdout, NULL, _IONBF, 0);
   }
-
   printf("Hello from main app_main!\n");
 
   printf("This should have 'CAVEMAN SAYS: ' prefix.\n");
+
+  int i = 0;
+  while (1) {
+    printf("Test %d\n", i++);
+    /* fflush(stdout); */
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
 
   fflush(stdout);
 }
